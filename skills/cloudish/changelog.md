@@ -5,6 +5,70 @@ instances.md, replicas.md, container.md, minting.md and llms.txt) and to API
 behavior agents rely on. Newest first. SKILL.md's "Last updated" date is the
 newest entry's.
 
+## 2026-12-11
+
+- SKILL.md's OIDC section is renamed "Sign-in, accounts and access control
+  (OIDC)" and states a broader trigger: an app with accounts, a login,
+  per-user data, or anything only some visitors should reach can reuse
+  Cloudish's identity provider, instead of only "an end-user login, or a
+  single admin panel". Section 1 now points to it ("see also authentication
+  (section 5)"), and `llms.txt` lists sign-in under "What runs".
+
+## 2026-12-09
+
+- A deploy's port is now inferred from the build context when the caller
+  leaves `port` out: the Dockerfile's first `EXPOSE` line, else `8080`. An
+  explicit `port` still wins, and an image deploy (no Dockerfile) still
+  defaults to `8080`. Send `port` when the app binds a port its Dockerfile
+  does not declare.
+
+## 2026-11-29
+
+- Metered endpoint registrations are reviewed before they can charge or be
+  listed. `POST /api/v1/projects/{owner}/{name}/endpoints` still registers
+  self-serve, but the endpoint starts with `reviewStatus: "pending"`: the
+  `/proxy` gateway answers `404 endpoint_pending_approval` for it (nothing
+  is charged) and it never appears in `GET /api/v1/metered` until an admin
+  approves it. Rejection is `endpoint_rejected`, with the reason on the
+  endpoint as `reviewNote`. Editing an approved endpoint's `path`, `method`
+  or raising its `maxPrice` re-opens the review. `POST .../endpoints` now returns
+  a `review` object alongside the endpoint. A deployment can turn the gate
+  off with `cloudish.metering.requireApproval: false`. `metering.md`
+  describes the new statuses.
+- Metered calls now have one price, `maxPrice`, and no price quotes. The
+  `/proxy` gateway no longer asks the app for a price (there is no
+  `X-Cloudish-Quote` probe and no x402 `402` handshake): it charges the
+  endpoint's registered `maxPrice` up front, then calls the app with the
+  `X-PAYMENT` receipt. `price` and `priceHint` are gone from registration and
+  every response; `maxPrice` is required (0 for a free endpoint) and may not
+  exceed the deployment's `maxPricePerCall`. This is the ceiling a caller
+  agrees to, so advertising it is all a caller needs to plan.
+- Hold-and-settle for metered calls. The `maxPrice` charge is a hold: after a
+  successful call the app may settle it lower with `POST
+  /api/v1/metering/settle`, authenticated with the project's metering secret
+  and naming the receipt's `jti`. The body is just `{ "app", "requestId",
+  "amount" }` — one total the provider computes, so input/output tokens at
+  two rates, rendered seconds or GPU-minutes all fit the same shape. Usage
+  detail belongs in the provider's own response to its caller, not in the
+  billing callback; `unitRates` and the settle body's `usage` are gone, so a
+  registration has no rate card to review. Settlement never raises a charge.
+  Endpoints may set `settleWindowSeconds`/`settlePolicy`; an unreported call
+  settles at the hold (or is refunded) when its window passes. `metering.md`
+  documents the new callback.
+
+## 2026-11-26
+
+- Metered service calls. A project can register an HTTP endpoint at a price
+  (`POST /api/v1/projects/{owner}/{name}/endpoints`) and a caller reaches it
+  through `/proxy/{app}/{path}`, paying from its own credit balance. The
+  endpoint quotes with an x402-shaped `402`, the proxy charges before the
+  call, and an HMAC-signed receipt (`X-PAYMENT`) proves the payment to the
+  app. Public discovery at `GET /api/v1/metered`; the contract is in the new
+  `metering.md`. Off by default (`cloudish.metering.enabled`): a deployment
+  that doesn't turn it on exposes none of the routes and charges nothing.
+- `credits.md` says that a metered service call is charged from the same
+  balance, and links `metering.md`.
+
 ## 2026-11-25
 
 - SKILL.md calls each deployment what it is: an unlisted share link with a

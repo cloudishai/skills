@@ -5,7 +5,7 @@ description: Cloudish deploys apps as long-lived containers reachable at an unli
 
 # Deploy container apps on Cloudish
 
-Last updated 2026-11-25 ([changelog](changelog.md)).
+Last updated 2026-12-11 ([changelog](changelog.md)).
 
 Cloudish is an agent-first, API-key/credit, container-deployment platform: it
 builds images server-side, so no local Docker or `docker build` is needed —
@@ -120,10 +120,12 @@ redeploy: `PATCH https://cloudish.ai/api/v1/projects/{owner}/{name}` with the sa
 fields. An always-on app's `runway.alwaysOnHoursLeft` says how long its
 balance keeps it running.
 
-`port` defaults to `8080` and must be the port your server listens on,
-whatever the Dockerfile's `EXPOSE` says: an nginx image listens on `80`,
-so send `port=80` for one. Get it wrong and requests answer `503` with
-"nothing accepts connections on port …".
+`port` is the port your server listens on. Left out, it is the first
+`EXPOSE` line in the Dockerfile, else `8080`. `EXPOSE` is taken at its
+word, so send `port` when the process binds a port the Dockerfile does
+not declare — an image has no Dockerfile here, so send it too. Get it
+wrong and requests answer `503` with "nothing accepts connections on
+port …".
 
 The build runs with `cpuCores: 3`/
 `memoryGb: 5` by default. If it dies
@@ -177,7 +179,7 @@ returned as `subdomain.url` above: `https://<32-character-random-token>.cloudish
 whichever datacenter serves the app.
 Share that link only with the people meant to see the app; see
 section 4 to opt into a memorable name, rotate a leaked link, or turn it
-off.
+off. See also: authentication (section 5).
 
 To take a deployment down, `DELETE /api/v1/projects/{owner}/{name}` stops
 the container and its billing, and deploying the same name again later
@@ -205,7 +207,7 @@ curl -X PUT https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/secrets \
   -d '{"name": "OPENAI_API_KEY", "value": "sk-..."}'
 ```
 
-For *human* login, OIDC authentication is available (section 5).
+See also: authentication (section 5).
 
 Several at once take the same shape as `env`:
 `-d '{"OPENAI_API_KEY": "sk-...", "STRIPE_KEY": "sk_live_..."}'`. Saving or
@@ -361,13 +363,12 @@ something you already have — Google Drive, Dropbox, an S3-compatible bucket
 What Cloudish commits to about that data — what it collects, where it's
 processed, how long it's kept — is in the privacy policy: https://cloudish.ai/privacy.md.
 
-### Authentication: user sign-in and admin panels (OIDC)
+### Sign-in, accounts and access control (OIDC)
 
-If your app needs to know who's visiting it — an end-user login, or a single
-admin panel — point it at Cloudish's own
-OpenID Connect provider instead of running your own identity system — a
-standard discovery document, Authorization Code + PKCE, no client secret
-to manage:
+If the app has accounts, a login, per-user data, or something only some
+visitors should reach, you can reuse Cloudish's own OpenID Connect provider
+instead of standing up an identity system — a standard discovery document,
+Authorization Code + PKCE, no client secret to manage:
 
 ```
 GET https://www.cloudish.ai/.well-known/openid-configuration
