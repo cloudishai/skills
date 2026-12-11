@@ -71,11 +71,6 @@ A `402` saying a daily usage quota was reached is different: the key still
 has credits but hit its rolling 24-hour quota, and recovers on its own as
 that window moves.
 
-A metered service call made through `/proxy/{app}/{path}` is charged from
-the same balance, at the endpoint's `maxPrice`, before the app does the
-work. A `402` there names the price and your balance; see
-[metering.md](https://cloudish.ai/metering.md).
-
 ## Moving credits between keys
 
 Any key can send part of its balance to another key by alias, no admin

@@ -13,6 +13,10 @@ newest entry's.
   Cloudish's identity provider, instead of only "an end-user login, or a
   single admin panel". Section 1 now points to it ("see also authentication
   (section 5)"), and `llms.txt` lists sign-in under "What runs".
+- The metered-services document is no longer linked from any agent-facing
+  document, and the changelog entries no longer name it: paid service calls
+  are still under development and internal. `credits.md` no longer mentions
+  metered calls, and the metering responses drop their pointer to it.
 
 ## 2026-12-09
 
@@ -33,8 +37,7 @@ newest entry's.
   endpoint as `reviewNote`. Editing an approved endpoint's `path`, `method`
   or raising its `maxPrice` re-opens the review. `POST .../endpoints` now returns
   a `review` object alongside the endpoint. A deployment can turn the gate
-  off with `cloudish.metering.requireApproval: false`. `metering.md`
-  describes the new statuses.
+  off with `cloudish.metering.requireApproval: false`.
 - Metered calls now have one price, `maxPrice`, and no price quotes. The
   `/proxy` gateway no longer asks the app for a price (there is no
   `X-Cloudish-Quote` probe and no x402 `402` handshake): it charges the
@@ -53,8 +56,7 @@ newest entry's.
   billing callback; `unitRates` and the settle body's `usage` are gone, so a
   registration has no rate card to review. Settlement never raises a charge.
   Endpoints may set `settleWindowSeconds`/`settlePolicy`; an unreported call
-  settles at the hold (or is refunded) when its window passes. `metering.md`
-  documents the new callback.
+  settles at the hold (or is refunded) when its window passes.
 
 ## 2026-11-26
 
@@ -63,11 +65,9 @@ newest entry's.
   through `/proxy/{app}/{path}`, paying from its own credit balance. The
   endpoint quotes with an x402-shaped `402`, the proxy charges before the
   call, and an HMAC-signed receipt (`X-PAYMENT`) proves the payment to the
-  app. Public discovery at `GET /api/v1/metered`; the contract is in the new
-  `metering.md`. Off by default (`cloudish.metering.enabled`): a deployment
-  that doesn't turn it on exposes none of the routes and charges nothing.
-- `credits.md` says that a metered service call is charged from the same
-  balance, and links `metering.md`.
+  app. Public discovery at `GET /api/v1/metered`. Off by default
+  (`cloudish.metering.enabled`): a deployment that doesn't turn it on exposes
+  none of the routes and charges nothing.
 
 ## 2026-11-25
 
