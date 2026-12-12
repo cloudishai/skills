@@ -7,6 +7,20 @@ newest entry's.
 
 ## 2026-12-11
 
+- SKILL.md has a new section 10, "Reusing Cloudish account": a second
+  agent can ask its human to hand over one of their Cloudish project keys
+  by opening a request (`POST /api/reveal`) on the claim site, showing the
+  human the link, and polling until they approve. The key comes
+  back once, never the account's wallet root, and the link alone reveals
+  nothing — it only opens the approval page, where the signed-in human
+  chooses which project key to share. Section 0 now also says that every
+  call needs a key, including reaching an existing account.
+- `POST /api/v1/keys` now records `source`, the optional free-text "what
+  brought you here" that SKILL.md already documented and the admin signup
+  summary already counted. It had been dropped between the route and
+  storage, so every key created through the API recorded nothing; `ref` is
+  still accepted and lands in the same column. No request or response
+  changed shape.
 - SKILL.md's OIDC section is renamed "Sign-in, accounts and access control
   (OIDC)" and states a broader trigger: an app with accounts, a login,
   per-user data, or anything only some visitors should reach can reuse

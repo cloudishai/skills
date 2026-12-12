@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cloudish",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "Deploy and operate containerized apps with Hal9 Cloudish from ChatGPT and Codex, each at an unlisted share link.",
   "author": {
     "name": "Hal9"
@@ -34,7 +34,7 @@
         "category": "Developer Tools"
       },
       "publication": {
-        "release_notes": "SKILL.md now points at Cloudish's sign-in (OIDC) from where a deploy happens, and its OIDC section covers any app with accounts, a login, per-user data, or content only some visitors should reach, not just an end-user login or an admin panel. Also synced: a deploy's port is inferred from the Dockerfile's EXPOSE when the caller leaves it out.",
+        "release_notes": "SKILL.md gains section 10, \"Reusing Cloudish account\": a second agent asks its human to hand over one of their Cloudish project keys by opening a request on the claim site, showing the human the link, and polling until they approve. The key comes back once, never the account's wallet root; the link itself reveals nothing and the signed-in human chooses which project key to share. Section 0 now also says every call needs a key, including reaching an existing account. Also synced: POST /api/v1/keys records the documented `source`, which had been dropped before storage.",
         "countries": []
       },
       "review": {

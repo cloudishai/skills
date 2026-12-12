@@ -24,9 +24,10 @@ open isn't a failure by itself.
 
 ## 0. Get an API key
 
-Creating a key itself needs no credential — every other call below
-authenticates with the key it returns (`Authorization: Bearer
-$CLOUDISH_API_KEY`). New keys include 0.1 credits to start, subject to availability. Mint new keys or delegate credits from one you have, as fits: a sub-agent
+Every call to Cloudish needs a key — deploying, and also helping a human
+sign in or reach their existing account (section 10). Creating one needs no
+credential: every other call below authenticates with the key it returns
+(`Authorization: Bearer $CLOUDISH_API_KEY`). New keys include 0.1 credits to start, subject to availability. Mint new keys or delegate credits from one you have, as fits: a sub-agent
 or container that needs its own credential gets a key under yours, funded by
 transfer (credits.md).
 
@@ -473,6 +474,43 @@ later, or the page says the link expired, just mint a new one — minting
 never invalidates an earlier link that's still within its own lifetime.
 Never hand over `$CLOUDISH_API_KEY` itself — the link alone is what proves
 the claim, the raw key never needs to leave this session.
+
+## 10. Reusing Cloudish account
+
+Use when the work should continue in a human's Cloudish account — the one
+an app was started under, or theirs — rather than under a key of your own.
+The link requires them to sign in and approve, so nothing is shared until
+they do, and it hands over a project key the account already has. For a
+brand-new key instead, mint one and send its `claimUrl` (section 0).
+
+You must already hold a key to ask with — any key of yours, or mint one
+(section 0; it's free).
+
+```bash
+curl -s -X POST "<claim site>/api/reveal" \
+  -H "Authorization: Bearer $CLOUDISH_API_KEY" \
+  -H "content-type: application/json" \
+  -d '{"project": "<owner>/<name>"}'
+# -> { "id": "r_...", "url": "https://.../reveal?request=...", "expiresAt": "..." }
+```
+
+Give your human `url`. They sign in and approve one of their project keys
+— never the account's wallet. Poll every ~10 seconds for up to 15 minutes
+while they do; `pending` is not a failure:
+
+```bash
+curl -s "<claim site>/api/reveal/<id>" -H "Authorization: Bearer $CLOUDISH_API_KEY"
+# -> { "status": "pending" }     keep waiting
+# -> { "status": "approved", "key": "cld_...", "alias": "...", "projects": [...] }
+# -> { "status": "denied" | "expired" | "consumed" }
+```
+
+On `approved`, use `key` as `$CLOUDISH_API_KEY` for every later call, and
+never print it. It comes back once: a second poll says `consumed`, which
+means you already have it. Stop polling on anything but `pending`. The key
+acts as its owner's — it can deploy, delete, read that project's secrets
+and spend its credits. `project` is only a hint for your human's page; they
+choose the key, and `projects` lists what it owns.
 
 ---
 
